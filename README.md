@@ -1,8 +1,12 @@
 # Effective classification of simultaneous Galois images and elliptic torsion in prescribed degree
 
+[**Ziqian Wang**](https://orcid.org/0009-0008-0082-2502) · Xiamen University
+
 **Research preprint · 20 December 2026 · 20 pages**
 
 [Read the paper (PDF)](Mazur-Program-B.pdf) · [Download the standalone LaTeX source](Mazur-Program-B.tex)
+
+Submitted to Hexagon on 20 December 2026 as **hexagon:2612.04852**. The paper and its LaTeX source are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Fix a number field $k$, a positive integer $d$, and a finite set of primes $S$.
 Which simultaneous $S$-adic images arise from non-CM elliptic curves over fields $F$ of degree exactly $d$ over $k$?
@@ -27,7 +31,7 @@ The arguments use two external preprint results in the precise forms **(S)** and
 
 The classifications are algorithms in the sense of computability. The manuscript does not supply a software implementation, practical running-time bounds or numerical tables for arbitrary degrees. The simultaneous classification concerns a finite set of primes.
 
-The mathematical arguments and exposition were developed primarily using OpenAI Codex. The manuscript is a preprint. Its new arguments have not been independently peer-reviewed or formalized in Lean. Successful typesetting checks the document build only.
+The mathematical arguments and exposition were developed primarily using OpenAI Codex. The contributor reports having checked and understood parts of the work. The manuscript is a preprint. Its new arguments have not been independently peer-reviewed or formalized in Lean. Successful typesetting checks the document build only.
 
 ## Build
 
