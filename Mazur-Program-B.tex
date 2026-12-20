@@ -1,0 +1,1624 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[width=155mm,top=27mm,bottom=27mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{xcolor}
+\definecolor{refblue}{HTML}{174D77}
+\definecolor{headgray}{HTML}{506477}
+\usepackage[colorlinks=true,linkcolor=refblue,citecolor=refblue,urlcolor=refblue,
+ bookmarksnumbered=true,bookmarksdepth=2,pdfdisplaydoctitle=true,
+ pdftitle={Effective classification of simultaneous Galois images and elliptic torsion in prescribed degree},
+ pdfauthor={},pdflang={en}]{hyperref}
+\DeclareFontFamily{U}{shacyr}{}
+\DeclareFontShape{U}{shacyr}{m}{n}{<->wncyr10}{}
+\DeclareSymbolFont{shasymbols}{U}{shacyr}{m}{n}
+\DeclareMathSymbol{\Sha}{\mathord}{shasymbols}{"58}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\A}{\mathbb A}
+\newcommand{\GQ}{\overline{\mathbb Q}}
+\newcommand{\kb}{\overline{k}}
+\newcommand{\Cl}{\mathcal C}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Sel}{Sel}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\disc}{disc}
+\newcommand{\tors}{\mathrm{tors}}
+\newcommand{\nc}{\mathrm{nc}}
+\newcommand{\Am}{\mathcal A}
+\newcommand{\OAI}[2]{\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/#1/build/main.tex}{#2}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{external}{External inputs}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt plus 0.6pt}
+\linespread{1.035}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\clubpenalty=5000
+\widowpenalty=5000
+\makeatletter
+\def\ps@paper{\def\@oddhead{\normalfont\small\color{headgray}
+  Simultaneous Galois images and elliptic torsion\hfil\thepage}
+ \let\@evenhead\@oddhead\def\@oddfoot{}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\begin{document}
+\begin{center}
+{\small\scshape\color{headgray} Mazur's Program B at finitely many primes\par}
+\vspace{7pt}
+{\LARGE\bfseries Effective classification of simultaneous\\[3pt]
+ Galois images and elliptic torsion\\[3pt] in prescribed degree\par}
+\vspace{9pt}
+{\small 20 December 2026}
+\end{center}
+\thispagestyle{plain}
+\begin{abstract}
+Fix a number field \(k\) and an integer \(d\geq1\). We give an
+algorithm to classify, up to conjugacy, the simultaneous \(S\)-adic
+images of non-CM elliptic curves over all extensions of \(k\) of
+degree exactly \(d\), for any given finite set of primes \(S\).
+For arbitrary elliptic curves we compute the exact images at any
+given finite level and all possible full torsion subgroups. For each
+output we determine whether infinitely many geometric \(j\)-invariants
+occur, listing them all in the finite case. The arithmetic inputs
+are the number-field finiteness theorem for Tate--Shafarevich groups
+and the effective truncated Vojta inequality from two recent
+preprints of OpenAI. We isolate the precise forms used. The main
+reduction decides whether closed points of prescribed degree on a
+curve can simultaneously avoid lifts over their residue fields to
+finitely many covers. It also gives an algorithm for all isolated
+closed points of a curve of arbitrary Mordell--Weil rank.
+\end{abstract}
+\begingroup\small\tableofcontents\endgroup
+
+% ---- introduction ----
+\section{Introduction and results}\label{sec:main}
+
+For an elliptic curve over a number field, the existence of a
+point of order \(n\) is a containment condition on the image of
+Galois. Prescribing the entire torsion group also requires excluding
+extra fixed vectors. This distinction persists for images themselves.
+A point on the modular curve attached to a subgroup may have a much
+smaller image. The problem we address is to carry out all the
+exclusions while keeping the degree of the field of definition exact.
+
+\subsection{Notation and arithmetic inputs}
+Fix an algebraic closure \(\kb\) of a number field \(k\).
+All fields \(F/k\) below are finite extensions in \(\kb\), and
+\(G_F=\Gal(\kb/F)\). We count geometric isomorphism classes by
+distinct \(j\)-values in \(\kb\). A finite Galois-stable list of
+values may be returned as the union of root sets of irreducible
+polynomials over \(k\). An output called a \emph{\(j\)-list} means
+either the complete finite list, possibly empty, or a determination
+that the set is infinite. For infinite sets we give a membership
+test and a construction of witnesses in
+Corollary~\ref{cor:pointwise}.
+
+The proofs use the following two results in the versions stated in
+the cited preprints. We make their role explicit so the conclusions
+can equivalently be read as implications from (S) and (V).
+
+\begin{external}
+\begin{itemize}
+\item[\textup{(S)}] For every number field \(L\) and abelian
+variety \(A/L\), the group \(\Sha(A/L)\) is finite
+\cite[Theorem~1.1]{OAI-Sha}. Only finiteness of the \(2\)-primary
+part is needed.
+\item[\textup{(V)}] Let \(Y/L\) be smooth, projective and integral
+of positive dimension with big canonical bundle. For a supplied
+presentation of a height \(h_{K_Y}\) as a difference of projective
+heights of generating systems, and an arbitrary integer \(c\), one
+can compute a proper closed subset \(Z\subsetneq Y\) over \(L\)
+such that for all \(y\in Y(L)\setminus Z\),
+\begin{equation}\label{eq:V}
+ \tfrac12 h_{K_Y}(y)\ \leq\
+ \frac{\log|\disc L|}{[L:\Q]}+c .
+\end{equation}
+This is \cite[Theorem~A]{OAI-Vojta} with empty boundary, degree
+bound one, big bundle \(K_Y\) with the same height on both sides,
+and \(\epsilon=1/2\), using the prescribed-constant clause.
+\end{itemize}
+\end{external}
+
+We use ordinary Turing computability on finite presentations. The
+bounds implicit in the proofs need not lead to feasible enumerations.
+All statements asserting algorithms below are made with these
+arithmetic inputs. No analytic rank or leading-coefficient formula
+is required.
+
+\subsection{The classification problems}
+Let \(S\) be a finite nonempty set of rational primes. Put
+\[
+ G_S=\prod_{\ell\in S}\GL_2(\Z_\ell),\qquad
+ G(N)=\GL_2(\Z/N\Z).
+\]
+Take \(G(1)\) to be trivial. Write \(\rho_{E,S}\) for the action
+of \(G_F\) on the product of the indicated Tate modules and
+\(\rho_{E,N}\) for its action on \(E[N]\). We take images up to
+conjugation in the corresponding ambient group. For an integer
+\(M\) supported on \(S\), write \(\pi_M:G_S\to G(M)\) for
+reduction. A presentation of an open subgroup of \(G_S\) consists
+of \(M\) and a subgroup \(J\le G(M)\) giving the inverse image
+\(\pi_M^{-1}(J)\).
+
+\begin{theorem}[Simultaneous images]\label{thm:joint}
+Given \(k,d,S\) with \(d\ge1\), one can compute a common level
+and the complete finite list of conjugacy classes
+\[
+ \big\{[\,\rho_{E,S}(G_F)\,] : [F:k]=d,\ E/F
+       \text{ an elliptic curve without complex multiplication}\big\}.
+\]
+The algorithm gives a presentation and a \(j\)-list for each class.
+It also computes the least common level in the divisibility order
+and the largest index of a realized image in \(G_S\).
+\end{theorem}
+
+\begin{theorem}[Finite images]\label{thm:finite}
+Given \(k,d,N\) with \(d,N\ge1\), one can determine exactly the
+conjugacy classes of \(\rho_{E,N}(G_F)\) for \([F:k]=d\), and
+their \(j\)-lists. One may allow all elliptic curves or restrict to
+non-CM curves. Moreover, for fixed \(k,N\) and a specified subgroup,
+both the set of degrees of realization and the set of degrees of
+realization with infinitely many \(j\)-values are effectively
+eventually periodic, in either version.
+\end{theorem}
+
+\begin{theorem}[Full torsion]\label{thm:torsion}
+Given \(k,d\) with \(d\ge1\), one can compute both
+\[
+\begin{aligned}
+ \Phi_k(d)&=\{[E(F)_{\tors}]:[F:k]=d,\ E/F\text{ an elliptic curve}\},\\
+ \Phi_k^\infty(d)&=\{T\in\Phi_k(d): T\text{ occurs for infinitely
+                         many distinct }j\text{-values}\}.
+\end{aligned}
+\]
+The brackets here denote abstract group isomorphism classes. For
+each \(T\) in the difference, the algorithm lists all its \(j\)-values.
+The same outputs are computable with a non-CM restriction. In that
+case one may additionally prescribe a simultaneous \(S\)-adic
+image by its finite presentation.
+\end{theorem}
+
+All three classifications can also be carried out with the extra
+condition \(F=k(j(E))\). This requires controlling possible drops
+in the degree of the image of a closed point, as explained in
+Section~\ref{sec:spec}.
+
+For \(k=\Q\), the third theorem gives a uniform algorithm for the
+usual sets \(\Phi(d)\) and \(\Phi^\infty(d)\). The first theorem
+allows the set \(S\) to be part of the input. It concerns the
+joint image, including relations among its projections. When
+\(S=\varnothing\) the only image is trivial and infinitely many
+non-CM \(j\)-values occur. We do not make an assertion about the
+classification of complete adelic images at all primes at once.
+
+\subsection{Background and method}
+Mazur's Program B asks for curves with prescribed restrictions on
+their torsion representations \cite{MazurB}. For the single-prime
+problem over \(\Q\), see Rouse, Sutherland and Zureick-Brown
+\cite{RSZB}. The existence of a simultaneous level bounded in terms
+of \(S\) and the absolute field degree is already known by
+Bourdon, Ejder, Liu, Odumodu and Viray
+\cite[Proposition~6.1(1)]{BELOV}. Our use of that theorem is
+qualitative. The algorithm discovers a level at which it can stop,
+and determines which subgroups at that level occur exactly.
+For torsion we use the uniform bounds of Merel and Parent
+\cite{Merel,Parent}. For comparison with actual tables and
+calculations on individual modular curves see
+\cite{Najman10,NajmanPoints}. An algorithm whose input includes
+a particular elliptic curve, as in \cite{GJN}, addresses a
+different quantifier on the curve.
+
+The main intermediate result is Theorem~\ref{thm:avoid}. On a
+curve it decides whether closed points of degree \(e\) avoid all
+lifts to a given list of finite \'etale covers over their own
+residue fields. If there are only finitely many it finds them all.
+In a rigid complete linear system, equal effective classes have
+equal representatives. This turns the lifting question into exact
+membership in a pushforward of divisor classes. In a moving system,
+one simultaneous application of Hilbert irreducibility produces
+infinitely many points when the system is base-point-free. The
+source curves of the covers may have larger constant fields.
+
+Section~\ref{sec:arithmetic} gives the arithmetic algorithms needed
+to treat the rigid case. Related effective coset results are stated
+in \cite[Proposition~3.10]{GoelDM} and \cite[Section~4.1]{GoelML}.
+We give the short abelian-variety reduction with the precise inputs
+above, including computation of the entire ambient group.
+Section~\ref{sec:covers} also treats isolated closed points.
+Section~\ref{sec:spec} converts the lifting test into an exact
+specialization criterion. Sections~\ref{sec:finite}--\ref{sec:tors}
+apply it to twists, finite images, simultaneous images and torsion.
+Goel \cite[Theorems~1 and~4A]{GoelB} gives effective uniform
+bounds in the adelic setting and a high-gonality enumeration
+result. Our question is exact realization, including the signs and
+relations among the specified primes. The finite-level procedure
+handles the positive-rank and
+low-gonality cases as well as finite exceptional loci.
+
+
+% ---- arithmetic ----
+\section{Arithmetic on abelian varieties}\label{sec:arithmetic}
+
+We describe the consequences of (S) and (V) needed on Jacobians.
+A coset description will include coordinates in the full group
+of rational points.
+
+\subsection{Conventions on algorithms}
+A number field is given by equations, with embeddings specified
+in a tower. We use standard algorithms for factoring, field
+arithmetic, prime ideals and linear algebra over number fields
+and over \(\Z\). Varieties and morphisms are given on finitely
+many charts by equations and regular maps. Geometric tests refer
+to an algebraic closure and we use reduced closed sets unless
+otherwise indicated.
+
+We recall details of effectivity to clarify the searches below.
+Gr\"obner bases, primary decomposition and elimination give
+constructible images, closures, geometric components and fields
+of definition, see e.g.\ \cite{GP,PTvL}. To stratify a map by
+fibre dimension on affine charts, compute a Gr\"obner basis over
+the generic point of each irreducible base, invert the finitely
+many coefficients needed for that computation and its identities,
+and repeat on the closed complement. This terminates by Noetherian
+induction. Take the maximum over fibre charts. Global sections of
+coherent sheaves on projective schemes can be computed by graded
+module algorithms \cite{EFS}. We use arithmetic of divisors on
+smooth curves, including computation of Riemann--Roch spaces by
+global sections. Smooth projective models of curves are obtained
+by normalization of a projective closure. Alternatively one can
+enumerate such models with mutually inverse rational maps, using
+extension of rational maps from smooth curves to proper varieties.
+For a smooth open curve its boundary is then found by elimination.
+
+Two further searches are convenient. For a geometrically integral
+projective variety in characteristic zero, find a smooth projective
+resolution by enumerating projective models, morphisms and inverses
+on dense open sets. Resolution of singularities guarantees success.
+For an abelian subvariety \(B\subseteq A\) over the ground field,
+find a quotient \(q:A\to A/B\) by enumerating smooth geometrically
+integral projective groups with identity, multiplication and
+inverse, and surjective homomorphisms from \(A\) with geometric
+kernel \(B\). Test regularity on a finite cover, the identities,
+surjectivity and kernel by elimination. Existence of the abelian
+variety quotient guarantees success. The kernel test suffices
+since group schemes of finite type over a characteristic-zero
+field are smooth.
+
+\subsection{A full presentation of the rational points}
+
+\begin{lemma}\label{lem:mw}
+Under \textup{(S)}, for an abelian variety \(A/L\) over a number
+field one can compute a finite presentation of \(A(L)\) with explicit
+points as generators. Coordinates of a given point and the maps on
+rational points induced by homomorphisms or field extensions are
+computable.
+\end{lemma}
+
+\begin{proof}
+The zero-dimensional case is immediate. Use the effective
+Selmer-group theorem \cite[Section~9, Theorem~2]{PoonenMW} to
+compute \(\Sel_{2^r}(A/L)\) for successive \(r\geq1\). Inside
+\(\Sel_2(A/L)\) form their images under multiplication by \(2^{r-1}\)
+on the coefficient modules. Use the cocycle representatives in
+the unramified cohomology computation of that theorem.
+To compute these maps and Kummer classes
+of specified points, solve finite division equations, represent
+cocycles on a common finite Galois extension and test equality
+modulo coboundaries there. Inflation from a splitting field through
+which the cocycles factor is injective in degree one. By the
+stabilization in finite descent of \cite[Corollary~30.1]{OAI-Sha},
+these images eventually equal the Kummer image of \(A(L)/2A(L)\)
+under (S). Indeed their images in \(\Sha(A/L)[2]\) are
+\((2^{r-1}\Sha(A/L))[2]\), and each contains the Kummer image.
+
+In parallel enumerate \(A(L)\) and accumulate its Kummer classes.
+Stop when the subgroup generated by the classes found equals one
+of the upper images. This equality certifies the entire quotient,
+and finiteness of the quotient and stabilization ensure termination.
+Keep actual representatives \(R\) by taking sums of the points found.
+
+To pass to generators, embed \(A\) by an embedding and its composite
+with inversion, followed by Segre. The associated very ample bundle
+is symmetric. Use absolute logarithmic projective height \(h\).
+We can compute nonnegative integer constants with
+\begin{align}
+  h(2Q)&\geq 4h(Q)-c_1,\label{eq:dup}\\
+  h(P-R')+h(P+R')&\leq 2h(P)+2h(R')+c_2.\label{eq:para}
+\end{align}
+Indeed, the pullbacks of the hyperplane bundles under duplication
+and under the pair of sum and difference maps followed by Segre
+are the fourth power on \(A\) and the second power on the Segre
+embedding of \(A\times A\). These are the symmetric-bundle
+identities from the theorem of the cube \cite{Mumford}.
+
+Here is an effective bound on \(|h(f(x))-a h(x)|\) for a morphism
+\(f:X\to\PP^s\) on an embedded projective variety satisfying
+\(f^*\OO(1)\simeq\OO_X(a)\), \(a>0\). Compose with the full
+Veronese of degree \(m\). For large \(m\), Serre vanishing gives
+ambient forms \(F_i\) of degree \(ma\) defining this composite
+on \(X\). Enumerate \(m\) and forms in parallel, testing equality
+and absence of common zeros. The homogeneous Nullstellensatz gives
+identities, found by linear algebra, of the form
+\[
+   X_j^t=\sum_i G_{ji}F_i\pmod {I_X}
+\]
+with \(G_{ji}\) of degree \(t-ma\), after increasing \(t\).
+At each place the maximum norm of the \(F_i(x)\) is bounded above
+by a constant times \(\|x\|^{ma}\), and the identities bound it
+below by a positive constant times the same quantity. Use maximum
+coefficient norms at finite places and sums of absolute values
+at infinite places, enlarged to at least one. The same estimates
+for the \(G_{ji}\), accounting for the sum over \(i\), give
+reciprocal lower constants. Outside a computable finite set all
+constants can be taken equal to one. Sum logarithms with normalized
+local weights and divide by \(m\). Segre heights add, giving
+\eqref{eq:dup} and \eqref{eq:para}.
+
+For \(P=R'+2Q\), \(R'\in R\), these inequalities and
+nonnegativity give
+\[
+ h(Q)\leq \tfrac12 h(P)+C,\qquad
+ 4C\geq c_1+c_2+2\max_{R'\in R} h(R').
+\]
+Choose an integer upper bound for \(C\). For \(h(P)>2C+2\) the
+height decreases by more than one. Adjoin to \(R\) a finite list
+containing all points of height at most \(2C+2\). Normalize a
+nonzero projective coordinate to one. Each ratio has height at
+most \(2C+2\) and degree at most \([L:\Q]\). Its primitive minimal
+polynomial of degree \(b\) has coefficients bounded by
+\(2^b\exp(b(2C+2))\), by the elementary symmetric function bound
+in terms of its Mahler measure. Round up with slack and test the
+resulting tuples over \(L\) on \(A\). Descent proves generation.
+
+The orders of \(A(L)[2]\) and \(A(L)/2A(L)\) give the rank by
+Mordell--Weil and the structure theorem. Compute the torsion order
+by finding two primes of good reduction of distinct residue
+characteristics. Such primes are found by spreading out the
+equations and group law and testing smooth proper group fibres.
+The product of the two finite group orders annihilates torsion,
+by injectivity of reduction on torsion of order prime to the
+residue characteristic. Solve the division equations for that
+product over \(L\). Finally enumerate true relations on the
+generators until the presented group has the correct rank and
+torsion order, using Smith normal form. A surjection of finitely
+generated abelian groups of equal rank has finite kernel, and
+equality of torsion orders forces this kernel to vanish. Finitely
+many relations suffice, so this terminates. Coordinates are obtained
+by enumerating words, also for images of generators.
+\end{proof}
+
+\subsection{Cosets and constructible tests}
+
+\begin{theorem}\label{thm:cosets}
+Assume \textup{(S)} and \textup{(V)}. Given a closed subvariety
+\(X\) of an abelian variety \(A/L\), one can compute \(X(L)\) as
+a finite union of cosets of finitely generated subgroups of
+\(A(L)\). For constructible subsets one can compute a Presburger
+formula in the coordinates of Lemma~\ref{lem:mw}.
+\end{theorem}
+
+\begin{proof}
+Proceed by dimension. Zero-dimensional schemes are handled by
+factoring. Split into geometric irreducible components. An
+\(L\)-point on a component which is not invariant belongs to the
+intersection of all its conjugates, a proper closed subset of
+that component defined over \(L\). This reduces to the geometrically
+integral case and to smaller dimensions.
+
+Compute \(B=\Stab_A(X)^0\) by testing \(a+X=X\) geometrically
+and taking the identity component of this closed subgroup. With
+\(q:A\to A/B\) as above put \(V=q(X)\). Then \(X=q^{-1}(V)\)
+as closed sets, since \(X\) is stable under \(B\). The stabilizer
+of \(V\) is finite, since its preimage is the stabilizer of \(X\).
+If \(V\) is a point it is rational, and the fibre on \(L\)-points
+is obtained by solving a linear equation in the two computed
+Mordell--Weil groups. It is empty or a single coset.
+
+Suppose \(\dim V=b>0\). By the structure theorem for subvarieties
+of abelian varieties \cite[Chapter~IV, Theorem~10.9]{Ueno},
+a smooth projective resolution \(p:Y\to V\) is of general type.
+One may apply this over \(\mathbb C\), since dimensions of spaces
+of pluricanonical sections commute with field extension. The
+composite \(Y\to A/B\) has generic differential of rank \(b\).
+Invariant differentials on \(A/B\) span its cotangent spaces, so
+some wedge of \(b\) pullbacks supplies a nonzero regular section
+\(s\) of \(K_Y\) over \(L\). One can also find it by computing
+global sections.
+
+Choose a sufficiently high very ample power \(H\) such that
+\(K_Y\otimes H\) is generated, testing successive powers. Choose
+generators \(t_i\) of \(H\) and generators of \(K_Y\otimes H\)
+including all \(s t_i\). For the difference of these heights
+we have
+\[
+ h_{K_Y}(y)\geq0\qquad(y\notin\operatorname{div}(s)).
+\]
+Indeed the sublist has the height of the \(t_i(y)\), and adjoining
+coordinates cannot decrease projective height. Apply (V) to this
+presentation with \(c=-|\disc L|-1\). Take the archimedean
+places for the set of places and the empty subscheme on a
+projective closure over the integers of \(L\) for the boundary.
+The right side of \eqref{eq:V}
+is negative. Thus \(Y(L)\) lies in the computed proper closed set
+\(Z\cup\operatorname{div}(s)\). On the open locus of a birational
+inverse, rational points of \(V\) lift to \(Y(L)\). Add the
+complement of this open to the image of the last closed set.
+The result is closed by properness, has smaller dimension than
+\(V\), and contains \(V(L)\). Its inverse image in \(X\) is a
+proper closed subset containing \(X(L)\), completing the induction.
+
+A coset is described by integer linear equations with existential
+integer coefficients and congruences for torsion. Boolean operations
+give the claimed formulas for constructible sets. We use decidability
+of Presburger arithmetic \cite{Presburger}, including quantification
+over coordinates, throughout.
+\end{proof}
+
+
+% ---- covers ----
+\section{Closed points with no lift over the residue field}
+\label{sec:covers}
+
+Let \(k\) be a number field. A closed point \(x\) of a \(k\)-curve has
+degree \(\deg_k(x)=[\kappa(x):k]\). For a finite map \(V\to U\), a
+\emph{lift over the residue field} of \(x\in U\) is a
+\(\kappa(x)\)-point of \(V_x\). Equivalently there is a closed point
+\(y\) over \(x\) with \([\kappa(y):\kappa(x)]=1\).
+
+\begin{theorem}\label{thm:avoid}
+Given a smooth integral separated curve \(U\) of finite type over
+\(k\), a finite list of finite \'etale maps \(V_i\to U\), and a
+positive integer \(e\), consider the closed points \(x\in U\) of
+degree exactly \(e\) having no lift over the residue field to any
+\(V_i\). There is an algorithm that either returns the complete
+finite list of these points, possibly empty, or reports that there
+are infinitely many. Neither geometric integrality of \(U\) nor
+connectedness of the covers is required.
+\end{theorem}
+
+We first compute sets of divisor classes. The distinction between a
+point of a Picard scheme and a class represented by a divisor over
+the ground field will matter even for curves of genus zero.
+
+\subsection{Actual effective divisors}
+
+We use the divisor-class framework of \cite[Sections~3--5]{VirayVogt},
+including the distinction between rational classes and rational
+divisors. For now let \(C/k\) be a smooth projective geometrically integral
+curve of genus \(g\), and let \(J=\Pic^0_{C/k}\). Write
+\[
+ a_j:\operatorname{Sym}^j C\longrightarrow \Pic^j_{C/k},
+ \qquad W_j(C)=\im a_j,\qquad
+ S_j(C/k)=a_j\big((\operatorname{Sym}^j C)(k)\big).
+\]
+We use reduced structures on images. Thus \(S_j(C/k)\subseteq
+W_j(C)(k)\). For a geometric class \(\lambda\), write \(h^0(\lambda)\)
+for the dimension of its space of sections over an algebraic closure.
+The geometric fibre of \(a_j\) at a class in its image is the
+complete linear system of dimension \(h^0(\lambda)-1\).
+
+\begin{lemma}\label{lem:effective-classes}
+For each \(j\geq 1\), both \(W_j(C)(k)\) and \(S_j(C/k)\) can be
+computed as finite unions of translates of finitely generated
+subgroups of \(J(k)\). On these sets conditions prescribing \(h^0\)
+or requiring freedom from geometric base points are effectively
+expressible in Presburger arithmetic. One can recover a representative
+effective \(k\)-divisor of any specified member of \(S_j(C/k)\).
+\end{lemma}
+
+\begin{proof}
+Choose a finite Galois extension \(L/k\) with \(P\in C(L)\), for
+instance by taking a normal closure of the residue field of a closed
+point. Use \(\lambda\mapsto\lambda-j[P]\) to work inside \(J(L)\).
+Use the same \(L,P\) for all degrees needed on the curve.
+Here and below integer coordinates for a finitely generated abelian
+group include coordinates modulo the orders of its cyclic torsion
+factors.
+
+We spell out the effective geometry used in these coordinates. By
+\cite[Corollary~6.9 and Theorems~6.10, 6.16]{KweonVenkatesh} one
+can compute the Picard scheme of numerically trivial classes and its
+group law, as well as the graph of the divisor-class map for divisors
+numerically equivalent to a sufficiently large multiple \(mH\) of a
+hyperplane divisor. On a curve numerical equivalence is equality of
+degree, so the former scheme is \(J\). Take \(m\) large enough also
+that \(m\deg H-j\geq 2g\). Over \(L\) find an effective divisor
+\(D_0\) in \(|mH-jP|\) by Riemann--Roch. Sending \(D\) to
+\(D+D_0\), applying the computed map and translating by \(-[mH]\)
+computes the graph of \(D\mapsto [D-jP]\). Addition of effective
+divisors here can be performed by multiplying their invertible
+ideal sheaves, using the identification of the symmetric power of a
+smooth curve with its Hilbert scheme of points. In particular all
+the required images and fibres can be computed by elimination.
+
+By Theorem~\ref{thm:cosets} over \(L\) we obtain the translated
+\(W_j(C)(L)\) as a finite union of cosets. An element \(u\) in these
+coordinates comes from \(W_j(C)(k)\) precisely when
+\[
+   u=\sigma u+j[\sigma P-P]\qquad(\sigma\in\Gal(L/k)).
+\]
+The matrices for Galois action are found by applying each \(\sigma\)
+to generators and expressing the results in the computed group.
+Solving these affine equations on each coset gives the first
+assertion for \(W_j(C)(k)\), with direction groups in
+\(J(L)^{\Gal(L/k)}=J(k)\). Membership and linear operations in the
+chosen presentation are effective. In particular, to write a known
+point in generators one may enumerate words until equality holds.
+
+Set \(n=[L:k]\). Every element of \(nJ(k)\) is represented by an
+actual line bundle on \(C\). Indeed, after base change to \(L\), a
+point of \(J(k)\) is represented by a line bundle since \(C(L)\)
+is nonempty. Its norm along \(C_L\to C\) represents the multiple by
+\(n\). Thus two classes of \(W_j(C)(k)\) whose difference belongs to
+\(nJ(k)\) either both descend to line bundles on \(C\) or both fail
+to do so. In the former case both have nonzero sections over \(k\)
+by base change for global sections. To test descent it suffices to
+split each computed coset into finitely many cosets modulo \(n\)
+times its own direction group and test a representative of each.
+
+For a representative \(\lambda\), the fibre \(a_j^{-1}(\lambda)\)
+is a \(k\)-form of a projective space. Its equations over \(L\) in
+the symmetric power descend effectively to \(k\), for example by
+taking traces of generators of its invariant homogeneous ideal
+multiplied by the elements of a \(k\)-basis of \(L\). The trace
+pairing recovers the original ideal after extension of scalars.
+The fibre has a \(k\)-point precisely when \(\lambda\in S_j(C/k)\).
+Search simultaneously for a \(k\)-point and for a place without a
+local point. Real solubility is decidable by real quantifier
+elimination. At a finite place lack of a point on a projective
+scheme with integral equations is witnessed by the absence of a
+primitive solution modulo some power of the maximal ideal, by
+compactness. Dovetail these tests over all places and all powers.
+The Brauer--Hasse--Noether theorem applied to the Severi--Brauer
+fibre guarantees termination. A point found in the positive case
+gives an effective divisor. The same search recovers a divisor for
+any class already known to belong to \(S_j(C/k)\).
+
+Finally, fibre dimensions give the strata for \(h^0\), with value
+zero off \(W_j(C)\). On a positive stratum a geometric base point
+exists precisely when there is a geometric \(z\in C\) with
+\(h^0(\lambda-[z])=h^0(\lambda)\). For \(j=1\) use
+\(W_0(C)=\{0\}\). Effective fibre-dimension stratification and
+projection therefore give constructible conditions over \(L\).
+Apply Theorem~\ref{thm:cosets} there and restrict to the computed
+classes. This proves the lemma.
+\end{proof}
+
+\subsection{Pushforward from a curve with a larger constant field}
+
+Let \(\pi:Y\to C\) be finite dominant, with \(Y\) normal and
+integral. Write \(k_Y=H^0(Y,\OO_Y)\). This is the algebraic closure
+of \(k\) in \(k(Y)\), a computable finite extension of degree \(f\).
+As a \(k_Y\)-curve, \(Y\) is smooth projective and geometrically
+integral. Define
+\[
+  T_e(\pi)=
+  \big\{[\pi_*D'] : D'\text{ an effective divisor on }Y
+                    \text{ over }k,\ \deg_k D'=e\big\}.
+\]
+If \(f\nmid e\) this set is empty. Otherwise it is the pushforward
+of \(S_{e/f}(Y/k_Y)\), regarded as classes of divisors on the same
+underlying scheme. Indeed every closed point of \(Y\) has
+\(k\)-degree \(f\) times its \(k_Y\)-degree. Pushforward preserves
+the \(k\)-degree and sends principal divisors to principal divisors
+by the function-field norm.
+
+Here is an explicit way to compute the pushforward on a coset of
+the source. Push forward an effective representative of its origin.
+For a generator of its direction group, take the difference of
+effective representatives at the translated origin and at the
+origin. Push forward this difference to compute the linear part.
+All the required representatives exist by
+Lemma~\ref{lem:effective-classes}. At a closed point the rule is
+\[
+    \pi_*y=[\kappa(y):\kappa(\pi(y))]\,\pi(y).
+\]
+This computation includes the norm from the larger constant field.
+Consequently \(T_e(\pi)\) is effectively a finite union of cosets in
+the same coordinates as \(S_e(C/k)\).
+
+\subsection{Proof of the avoidance theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:avoid}]
+Take the smooth projective completion \(C\) of \(U\). If its field
+of constants is \(k_0\), regard \(C,U\) and the maps to \(U\) as
+defined over \(k_0\) via their structure morphisms. This leaves all
+residue fields and the lift condition unchanged. Return the empty
+list if \([k_0:k]\nmid e\). Otherwise replace \(k\) by \(k_0\) and
+\(e\) by \(e/[k_0:k]\). We may now suppose \(C\) geometrically
+integral. Split the nonempty covers into their connected components
+and normalize \(C\) in the corresponding function fields to obtain
+finite maps \(\pi_i:Y_i\to C\) from normal integral curves. The
+restriction over \(U\) recovers the original components. A map of
+degree one is an isomorphism, in which case the answer is empty.
+Assume from now on that all degrees are at least two.
+
+\emph{Divisors in a zero-dimensional linear system.}
+Use Lemma~\ref{lem:effective-classes} to select the classes
+\(\lambda\in S_e(C/k)\) with \(h^0(\lambda)=1\). For such a class
+there is exactly one effective divisor \(D\), even geometrically.
+It is a prime divisor over \(k\) precisely when
+\[
+   \lambda\notin
+   \bigcup_{a=1}^{e-1}\big(S_a(C/k)+S_{e-a}(C/k)\big).
+\]
+Indeed every nonprime effective divisor decomposes into two
+nonzero effective \(k\)-divisors, including the case of a multiple
+of one prime. Conversely such a sum representing \(\lambda\) must
+equal \(D\) by uniqueness. Discard the finitely many classes of
+degree-\(e\) closed points in \(C\setminus U\).
+
+For the remaining prime divisors \(D=x\) the exact lift test is
+\[
+       x\text{ lifts to }Y_i\text{ over }\kappa(x)
+       \quad\Longleftrightarrow\quad [x]\in T_e(\pi_i).
+\]
+A lift supplies a point of degree \(e\) with pushforward \(x\).
+Conversely membership gives an effective \(D'\) with \(\pi_{i*}D'\)
+linearly equivalent to \(x\). Uniqueness in \(|x|\) forces
+\(\pi_{i*}D'=x\). Positivity of the pushforward multiplicities and
+the coefficient one at \(x\) force \(D'\) to be a single closed
+point of residue degree one above \(x\). This argument uses effective representatives over the ground field.
+
+All these tests are Presburger conditions. In the common translated
+coordinates the sum of two classes of degrees \(a\) and \(e-a\)
+uses ordinary addition since the chosen origins add. Presburger
+decision determines emptiness and finiteness, the latter by asking
+whether all free coordinates are bounded in absolute value by a
+single integer. In the finite case find a bound by increasing
+search and enumerate the solutions. Recover the corresponding
+closed points by the lemma.
+
+\emph{Divisors in a positive-dimensional linear system.}
+Test whether any \(\lambda\in S_e(C/k)\) has \(h^0(\lambda)\geq2\)
+and is free of geometric base points. A system with a nonempty
+fixed part cannot contain a prime \(k\)-divisor. Its complete fixed
+part is Galois invariant and hence defined over \(k\), and its
+degree is strictly less than \(e\) since the system moves.
+
+If the test succeeds, choose a representative line bundle and a
+nonzero \(k\)-section. A second \(k\)-section can be chosen avoiding
+every geometric zero of the first, since the forbidden sections
+form a finite union of proper linear subspaces over the infinite
+field \(k\). This gives a morphism \(q:C\to\PP^1_k\) of degree
+\(e\). Apply Hilbert irreducibility
+\cite[Chapter~3, Theorem~3.4.1]{SerreHilbert} simultaneously to
+\(q\) and all \(q\circ\pi_i\), excluding the branch values and the
+images of \(C\setminus U\). More explicitly, each of the function
+fields is a finite separable field extension of \(k(t)\). Choose
+primitive elements and remove finitely many further values so that
+their minimal polynomials describe the fibres. For each polynomial
+the nonempty proper subsets of its geometric roots form a finite
+\'etale cover of the remaining open. Transitivity of the generic Galois action on the roots rules
+out components of degree one. A reducible
+specialization gives a rational point on this auxiliary cover
+above the parameter. These exceptional values form a thin set,
+even when \(Y_i\) has a larger constant field. For infinitely many
+\(t\in\PP^1(k)\)
+the fibre of \(q\) is one point of degree \(e\), and the fibre of
+each composite is one point of degree \(e\deg\pi_i>e\). Hence the
+point of \(C\) has no lift over its residue field. Distinct values
+of \(t\) give distinct points.
+
+This second test thus contributes either no points or infinitely
+many. Combining it with the first test proves the assertion.
+\end{proof}
+
+\subsection{Density degrees and isolated points}
+
+For a geometrically integral curve, an infinite set of closed points
+is Zariski dense. In the terminology of \cite{VirayVogt}, the
+degrees occurring infinitely often form the density degree set.
+The algorithm also gives a finite description with a finite list
+of covers excluded.
+
+\begin{corollary}\label{cor:density}
+In the geometrically integral case of Theorem~\ref{thm:avoid}, let
+\(g\) be the genus of \(C\) and let \(I\) be the gcd of the
+degrees of all its closed points. If no connected component of a
+cover has degree one, then, for every positive \(e\geq 2g\), there
+are infinitely many points passing the lift tests exactly when
+\(I\mid e\), and otherwise none. The integer \(I\) and the complete
+density degree set with the lift tests imposed are computable.
+\end{corollary}
+
+\begin{proof}
+Divisors with arbitrary integer coefficients have degrees precisely
+in \(I\Z\). For \(e\geq 2g\) any line bundle of degree \(e\) has
+at least two sections when \(e>0\), and is globally generated by
+Riemann--Roch applied before and after subtracting a geometric
+point. The moving-system argument therefore applies to every
+positive multiple of \(I\) in this range. To compute \(I\), take
+one closed point of degree \(n\) and choose \(t\) with \(tn\geq 2g\).
+The least \(1\leq a\leq n\) for which \(S_{tn+a}(C/k)\) is nonempty
+is \(I\), since \(I\mid n\). Apply Theorem~\ref{thm:avoid} in the
+remaining finitely many degrees.
+\end{proof}
+
+With no covers this computes all sporadic points of \(C\), in
+the sense of closed points \(x\) for which only finitely many
+closed points have degree at most \(\deg_k x\). Indeed the least
+density degree exists by Corollary~\ref{cor:density}. Precisely
+the points of smaller degree are sporadic, and the algorithm
+lists them in those finitely many degrees.
+
+For the next result we use the notions of
+\cite[Sections~4.3--4.4]{VirayVogt}. A closed point \(x\) of degree
+\(e\) on \(C\) is isolated if \(h^0([x])=1\) and there is no
+abelian subvariety \(B\subseteq J\) over \(k\) of positive
+Mordell--Weil rank with \([x]+B\subseteq W_e(C)\).
+The first condition is equivalent to absence of a degree-\(e\)
+pencil through \(x\), by the fixed-part argument above.
+
+\begin{corollary}\label{cor:isolated}
+Given a smooth projective geometrically integral curve over a number
+field one can compute the exact finite set of all its isolated
+closed points. In particular the external inputs to
+Theorem~\ref{thm:cosets} suffice for
+\cite[Conjecture~7.2]{GoelIsolated}.
+\end{corollary}
+
+\begin{proof}
+Riemann--Roch bounds the degrees to be tested by \(g\). Write
+\(W_e(C)(k)\) as the computed finite union of cosets. We claim that
+a class \(w\) in this set lies on a translate \(w+B\) as in the
+definition precisely when it belongs to at least one of the
+infinite cosets in this particular decomposition.
+
+If a coset containing \(w\) is infinite, its direction group contains
+a nontorsion point \(P\in J(k)\). The identity component of the
+Zariski closure of \(\Z P\) is an abelian subvariety over \(k\).
+It contains a nonzero multiple of \(P\) and its translate by \(w\)
+lies in \(W_e(C)\) by closedness. Conversely, given \(B\) choose a
+nontorsion \(P\in B(k)\). The integers \(m\) such that \(w+mP\)
+belongs to any one coset form the empty set, a singleton, or a
+residue class modulo a positive integer. These sets cover \(\Z\).
+Some nonsingleton residue class must contain zero, since otherwise
+multiples of the common modulus avoid all such classes and cannot
+be covered by finitely many singletons. The corresponding coset is
+infinite and contains \(w\), as claimed.
+
+Removing all infinite cosets leaves a computable finite set. Retain
+the classes with \(h^0=1\) represented by prime \(k\)-divisors using
+the first test in Theorem~\ref{thm:avoid}. This yields exactly the
+isolated points, including those lying on abelian translates whose
+direction groups have rank zero.
+\end{proof}
+
+
+% ---- specialization ----
+\section{Exact specialization of a finite torsor}\label{sec:spec}
+
+Let \(U/k\) be a smooth integral separated curve of finite type and
+let \(T\to U\) be a right torsor for a finite constant group \(G\).
+Thus it is finite \'etale and \(G\) acts simply transitively on
+each geometric fibre. We allow \(T\) to be disconnected. At a
+point \(u\in U(F)\) the choice of \(t\) in the geometric fibre
+defines a homomorphism by
+\[
+              \sigma t=t\rho_t(\sigma),\qquad \sigma\in G_F.
+\]
+Changing \(t\) conjugates the image. For a subgroup \(H\leq G\)
+we seek the geometric values of \(u\) admitting image conjugate
+to \(H\) over some \(F/k\) of degree \(d\). We also treat the
+additional requirement \(F=k(u)\), where \(k(u)\) is the minimal
+field of definition of the chosen geometric point.
+
+\begin{lemma}\label{lem:enlarge}
+Given a finite extension \(B/L\) of number fields and \(r\geq1\)
+one can find a degree-\(r\) extension of \(L\) linearly disjoint
+from \(B\) over \(L\).
+\end{lemma}
+\begin{proof}
+Choose a finite place of \(L\) unramified in the normal closure
+of \(B/L\), and an element of \(L\) of valuation one there. The
+polynomial \(X^r\) minus this element is Eisenstein over \(L\)
+and at a place of the normal closure above it. Adjoining a root
+therefore gives the required extension.
+\end{proof}
+
+\begin{theorem}\label{thm:spec}
+For given \(T,U,G,H,d\) the set of geometric values above is
+effectively either infinite or a computable finite list. This
+holds also with \(F=k(u)\). In each version the degree sets for
+nonemptiness and for infinitude are effectively eventually
+periodic, with identical tails for all four sets.
+\end{theorem}
+
+\subsection{Passage to a quotient}
+Use the finite \'etale curve \(X=T/H\) over \(U\) and the maps
+\begin{equation}\label{eq:subcovers}
+        T/H'\longrightarrow X\qquad(H'<H).
+\end{equation}
+One could use representatives of the maximal proper subgroups
+up to \(H\)-conjugacy. All quotients are computable. On affine
+opens of the base compute invariant subalgebras in the finite
+algebras by averaging, then glue by localization. Their formation
+commutes with base change. On geometric fibres they are the
+ordinary orbit sets, so the maps in \eqref{eq:subcovers} are
+finite \'etale. Use the restrictions of these maps on each
+connected component of \(X\).
+
+\begin{lemma}\label{lem:exact}
+For the unrestricted field problem, the required geometric values
+are precisely all geometric images in \(U\) of closed points \(x\)
+on \(X\) such that
+\[
+  e=\deg_k x\mid d,\qquad
+  x\text{ has no lift over }\kappa(x)\text{ in \eqref{eq:subcovers}}.
+\]
+For the problem with \(F=k(u)\) one must in addition have
+\(e=d\) and \(\kappa(x)=\kappa(u)\) for the underlying closed
+point \(u\) of \(U\).
+\end{lemma}
+\begin{proof}
+For a chosen geometric point over \(x\) write it as \(tH\).
+Over its field of definition \(L=\kappa(x)\), the orbit \(tH\)
+is stable, so \(\rho_t(G_L)\leq H\). A lift to \(T/H'\) over
+\(L\) is exactly a fixed coset \(thH'\) with \(h\in H\), or
+\(h^{-1}\rho_t(G_L)h\leq H'\). Thus avoidance is equivalent to
+equality with \(H\).
+
+If the image over \(F\) is conjugate to \(H\), choose \(t\)
+so it equals \(H\). Then \(tH\) is defined over \(F\), giving
+\(k(u)\subseteq L\subseteq F\). Over \(L\) the image contains
+that over \(F\) and is contained in \(H\), proving necessity.
+Conversely, from an avoiding \(x\), apply Lemma~\ref{lem:enlarge}
+over \(L\) with \(r=d/e\) and \(B\) the splitting field of the
+geometric fibre of \(T\) at \(u\) over \(L\). Restriction preserves
+its Galois action and hence the image. In the additional version
+take \(F=L=k(u)\). This proves both equivalences.
+\end{proof}
+
+For unrestricted fields, Theorem~\ref{thm:avoid} now suffices for
+the finitely many \(e\mid d\). Projection is finite, so an infinite
+answer remains infinite. In the finite case project the list and
+take all \(k\)-conjugates. In particular one cannot impose
+\(\deg_k u=d\) in the unrestricted problem.
+
+\subsection{Requiring the base value to generate the field}
+
+We give the extra argument needed to impose equality of residue
+fields. Let \(D\) be a connected component of \(X\) with map
+\(p:D\to U\), let \(l\) be its field of constants, and put
+\(f=[l:k]\). Write \(C/l\) for its smooth projective completion
+over the constants. Suppose \(d=fn\), since otherwise the
+component contributes nothing. Let \(L/k\) be finite Galois
+containing all conjugates of \(l\) and a field of definition of
+a geometric point of \(C\) over the chosen \(l\). Write \(C_\tau\)
+for \(C\) after extension via \(\tau:l\hookrightarrow L\).
+On
+\[
+                 \prod_{\tau:l\hookrightarrow L}
+                         \operatorname{Sym}^n C_\tau
+\]
+take the open condition \(\Omega\) that the divisors lie in the
+respective open curves and that all \(fn\) entries, counted with
+multiplicity, have pairwise distinct images in \(U_L\). This
+condition is computable by excluding diagonals on ordered tuples
+and descending by the finite symmetric group quotients. For a
+closed point of \(D\) of degree \(n\) over \(l\), its tuple of
+conjugate orbit divisors belongs to \(\Omega\) precisely when
+its image in \(U\) has degree \(fn\) over \(k\). Indeed the
+\(fn\) geometric conjugates map onto the geometric conjugates of
+the image, with multiplicity the residue degree.
+
+\begin{lemma}\label{lem:open}
+The algorithm of Theorem~\ref{thm:avoid} over \(l\) on \(D\) can
+be run with this extra open condition.
+\end{lemma}
+\begin{proof}
+Choose \(P\in C(L)\) and, for each embedding \(\tau\), choose
+one extension to an automorphism of \(L\). Use the conjugate origins
+\(n[\tau P]\) in the translated Abel maps. Compute the
+constructible image of \(\Omega\) under their product. Theorem
+\ref{thm:cosets} on the product of the Jacobians over \(L\)
+gives a Presburger test for membership of the tuple of conjugate
+classes. Each tuple coordinate in these presentations is an
+explicit affine map on Mordell--Weil coordinates by application
+of the fixed automorphism to generators and translation, as in
+Lemma~\ref{lem:effective-classes}. The test says exactly that
+the product of complete linear systems meets \(\Omega\)
+geometrically. For \(h^0=1\) there is only one possible tuple
+of divisors, so this is the desired extra test.
+
+For a moving, base-point-free class in \(S_n(C/l)\) passing the
+test, choose a line bundle over \(l\) and an \(l\)-basis of its
+space of sections. The conjugate tuples of \(l\)-rational sections
+are Zariski dense in the product of the conjugate vector spaces.
+In fact, expanding coefficients in a \(k\)-basis of \(l\) gives
+a linear change of coordinates over \(L\) with invertible
+embedding matrix, and affine space over \(k\) is dense. We may
+therefore choose by search a first section whose conjugate
+divisors satisfy \(\Omega\), and a second section avoiding its
+zeros. In their pencil, with parameter \(t\) ranging over \(k\),
+the conjugate tuple continues to satisfy \(\Omega\) outside a
+finite set, as the same parameter is used in every factor and
+the first tuple belongs to the open.
+
+Apply Hilbert irreducibility over \(k\) to the composite
+\(C\to\PP^1_l\to\PP^1_k\) and its composites with the completed
+connected covers. Here \(C\) as a \(k\)-scheme is integral, the
+degree of the first composite is \(fn\), and the argument of
+Theorem~\ref{thm:avoid} applies unchanged to the function fields.
+Remove the finitely many exceptional parameters just specified.
+This yields infinitely many suitable points. The other exclusions
+in the proof of that theorem still hold, including failure for
+a nonempty fixed part or a degree-one component of a cover.
+\end{proof}
+
+\subsection{A computable tail}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:spec}]
+The lemmas give the two fixed-degree algorithms. Discard every
+component \(D_i\) of \(X\) on which any of the restricted covers
+has a connected component of degree one. Write \(f_i\) for the
+degree of its constant field over \(k\) on each remaining component,
+and \(g_i,I_i\) for the genus and index of its completion over
+that field, with index computed by Corollary~\ref{cor:density}.
+Put
+\[
+       d_0=\max\big(\{1\}\cup\{f_i(2g_i+1)\}_i\big).
+\]
+For every \(d\ge d_0\), the criterion for each of the four sets is
+\begin{equation}\label{eq:tail}
+                    f_i I_i\mid d\quad\text{for some }i .
+\end{equation}
+Necessity even in the unrestricted version follows from
+Lemma~\ref{lem:exact} and divisibility of every degree on \(D_i\)
+by \(f_i I_i\).
+
+For sufficiency take \(n=d/f_i\). There is a divisor over the
+constant field of degree \(n\) since \(I_i\mid n\). Its bundle is
+very ample by \(n\geq 2g_i+1\), so has a moving base-point-free
+system. The product of its conjugate systems meets \(\Omega\).
+Indeed one may first avoid the boundary and repeated zeros, by
+very ampleness and Bertini for curves. For a pair of distinct
+geometric points on the disjoint union of the open conjugate
+curves with equal image, requiring both in the tuple imposes
+two independent linear conditions, by separation of points
+in one factor or independence of two factors. The pairs vary
+in dimension at most one since the maps on the opens are finite.
+The union of these incidences thus has closure of codimension
+at least one in the product of systems. This proves the required
+nonemptiness. Lemma~\ref{lem:open} gives infinitely many points
+even with the additional field condition, hence infinitely many
+base values. Formula \eqref{eq:tail} and the finite tests below
+\(d_0\) prove the theorem, with empty tail if no component survives.
+\end{proof}
+
+All assertions of infinitude allow production of arbitrarily
+many distinct witnesses. Enumerate closed points, test the finite
+fibres by factoring over the residue fields, and delete previously
+seen base values. Lemma~\ref{lem:enlarge} supplies the requisite
+extensions.
+
+
+% ---- finite ----
+\section{Exact images at a prescribed finite level}\label{sec:finite}
+
+We now prove Theorem~\ref{thm:finite}. The field of definition of
+the curve is permitted to vary, and different twists at the same
+\(j\) can have different images. We keep the action of all scalar
+automorphisms in the calculation.
+
+\subsection{The open line and the simultaneous sign}
+Write \(G=G(N)\), \(Z=\{I,-I\}\subseteq G\) and \(\bar G=G/Z\).
+In particular \(Z\) is trivial for \(N=1,2\). Over
+\(U=\A^1_k\setminus\{0,1728\}\), put
+\[
+       v=\frac{j}{1728-j},\qquad
+       \mathcal E_j:\quad y^2=x^3+3v x+2v .
+\]
+Here \(4(3v)^3+27(2v)^2=108v^2(v+1)\) is invertible on \(U\)
+and \(1728v/(v+1)=j\). The scheme of ordered bases
+\[
+        T_N=\operatorname{Isom}_U\big((\Z/N\Z)^2,\mathcal E[N]\big)
+\]
+is a finite \'etale right \(G\)-torsor by precomposition.
+One computes the kernel of multiplication by \(N\) and selects
+the pairs on which every nonzero linear combination is nonzero.
+This selects open and closed components of a finite \'etale
+scheme. For \(N=1\) take the trivial torsor. In a chosen basis
+the fibre action is exactly the torsion representation.
+Consequently \(T_N/Z\) is a computable \(\bar G\)-torsor giving
+its reduction modulo the simultaneous sign. At a composite level
+one divides by the single subgroup \(Z\), even when the separate
+prime powers admit independent scalar signs.
+
+\begin{lemma}\label{lem:sign}
+Let \(F/k\) be a number field extension, \(j\in U(F)\),
+\(H\leq G\), and \(\bar H\) its image in \(\bar G\). There is a
+curve over \(F\) with invariant \(j\) and image conjugate to \(H\)
+exactly when the specialization of \(T_N/Z\) at \(j\) has image
+conjugate to \(\bar H\).
+\end{lemma}
+
+\begin{proof}
+All curves over \(F\) with this \(j\) are quadratic twists of
+the displayed curve \cite[Chapter~X, Proposition~5.4]{Silverman}.
+Twisting multiplies its representation by the corresponding scalar
+character, proving necessity. For the converse lift a conjugating
+element from \(\bar G\) and choose a basis so the representation
+\(\rho\) has quotient image \(\bar H\). Its image lies in \(HZ\).
+If \(Z=1\) we are done.
+
+If \(H\) contains \(Z\), take a quadratic extension of \(F\)
+disjoint from the splitting field of \(\rho\), by
+Lemma~\ref{lem:enlarge}. The joint image of \(\rho\) and its
+quadratic character is the direct product of their images.
+Multiplying the two therefore gives image
+\(\im(\rho)Z=H\). If \(H\cap Z=1\), the inverse of
+\(H\to\bar H\) lifts the quotient representation to a
+representation \(\rho_H\) with image \(H\). The pointwise ratio
+\(\rho_H\rho^{-1}\) lies in \(Z\) and is a character by centrality.
+The associated twist has precisely the required image, including
+the case of the trivial character.
+\end{proof}
+
+Theorem~\ref{thm:spec} applied to \(T_N/Z\) now gives both
+fixed-degree versions and the tail for every \(H\) on \(U\).
+It imposes all the relations among primes, including the
+cyclotomic restriction on the determinant, through the actual
+fibre action.
+
+\subsection{The two exceptional invariants}
+
+For \(j=0\) use \(E_0:y^2=x^3+1\) and \(r=6\). For \(j=1728\)
+use \(E_0:y^2=x^3+x\) and \(r=4\). In either case set
+\[
+ B=k(E_0[N],\mu_r),\qquad \Gamma=\Gal(B/k),\qquad
+ \Delta=\mu_r\rtimes\Gamma ,
+\]
+where the action on roots of unity is the natural one. In a fixed
+basis let \(\rho_0\) be the torsion action of \(\Gamma\) and
+let \(\tau(\zeta)\) act on torsion by
+\((x,y)\mapsto(\zeta^2 x,\zeta^3 y)\). The map
+\[
+         \Psi:\Delta\to G,\qquad
+         (\zeta,\sigma)\longmapsto \tau(\zeta)\rho_0(\sigma)
+\]
+is a homomorphism by Galois equivariance. It can have a kernel.
+
+\begin{proposition}\label{prop:exceptional}
+For this invariant the complete list of finite images, up to
+conjugacy, consists of \(\Psi(J)\) for the subgroups
+\(J\leq\Delta\) with
+\[
+               [B^{P}:k]\mid d,\qquad P=\operatorname{pr}_\Gamma J .
+\]
+\end{proposition}
+
+\begin{proof}
+A short Weierstrass equation for any such curve is \(y^2=x^3+t\)
+or \(y^2=x^3+tx\), respectively, with \(t\in F^\times\).
+For \(\alpha^r=t\) use the isomorphism from \(E_0\) by scaling
+the coordinates by \(\alpha^2,\alpha^3\). In the transported basis
+the representation is \(\Psi\) composed with
+\begin{equation}\label{eq:kummer}
+       G_F\longrightarrow\Delta,\qquad
+       \sigma\longmapsto(\sigma(\alpha)/\alpha,\sigma|_B).
+\end{equation}
+The projection \(P\) of this image has fixed field \(B\cap F\)
+in \(B\), proving necessity.
+
+Conversely fix \(J\), put \(L=B^P\), and write
+\(J\cap\mu_r=\mu_b\), \(q=r/b\). In the quotient of
+\(\mu_r\rtimes P\) by \(\mu_b\) identify the first factor with
+\(\mu_q\) by \(\zeta\mapsto\zeta^b\). The image of \(J\) is the
+graph of a cocycle \(\bar c:P\to\mu_q\), since projection is
+bijective there. By Hilbert's Theorem~90 for \(B/L\), choose
+\(\lambda\in B^\times\) with
+\(\sigma(\lambda)/\lambda=\bar c(\sigma)\) for \(\sigma\in P\).
+This is a linear system over \(L\), and \(\lambda^q\in L\).
+
+Choose a finite place of \(L\) unramified in \(B\) at which
+\(\lambda\) is a unit at every place above it. Take \(\pi\in L\)
+of valuation one and a root \(\alpha^b=\lambda\pi\).
+Then \(t=\alpha^r=(\lambda\pi)^q\in L^\times\) and
+\([B(\alpha):B]=b\) by Eisenstein. The field \(B(\alpha)/L\)
+is Galois, since \(B/L\) is Galois and \(B\) contains \(\mu_r\).
+Over \(L\) the map \eqref{eq:kummer} has image inside \(J\)
+by the condition on the \(b\)-th powers of its first coordinates.
+Its kernel fixes exactly \(B(\alpha)\), so its image has order
+\(b|P|=|J|\). This realizes \(J\) over \(L\). Use
+Lemma~\ref{lem:enlarge} with \(B(\alpha)/L\) to reach degree
+\(d/[L:k]\) over \(L\) while preserving the entire image.
+\end{proof}
+
+All these fields, actions and subgroup lists are finite computations.
+For the version \(F=k(j)\) the two exceptional invariants can occur
+only when \(d=1\), and the same test with \(d=1\) applies.
+
+\subsection{Removing complex multiplication}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Enumerate subgroups up to conjugacy of \(G\), use
+Lemma~\ref{lem:sign} and Theorem~\ref{thm:spec} on \(U\), and
+adjoin the values from Proposition~\ref{prop:exceptional}.
+Delete empty answers. For a fixed \(H\), each exceptional value
+occurs on a computable finite union of sets of multiples of
+positive integers, taking the union over \(J\) with \(\Psi(J)\)
+conjugate to \(H\). These values do not affect infinitude.
+
+For fixed \(d\), all \(j\) considered have absolute degree at most
+\(d[k:\Q]\). There are only finitely many CM invariants of bounded
+degree by the class number theorem for singular moduli, the class
+number formula for orders and Heilbronn's theorem, as recalled
+in \cite{CS}. Thus an infinite answer stays infinite on removing
+CM. On a finite list discard CM values individually. They are
+algebraic integers, and for algebraic integers one may use the
+unconditional recognition algorithm \cite[Algorithm~2 and
+Theorem~30]{CS}. No effective upper limit for the discriminants
+of all singular moduli of bounded degree is needed.
+
+For the non-CM version, \eqref{eq:tail} on \(U\) gives the same
+tail for existence and infinitude. In the all-curves version take
+the union for existence with the exceptional degree sets just
+computed. A finite union of sets of multiples has period dividing
+the least common multiple of the moduli, with period one for
+the empty union. Compute the initial finite segment by the
+fixed-degree tests. This proves all assertions.
+\end{proof}
+
+\begin{corollary}\label{cor:primitive}
+Theorem~\ref{thm:finite} also holds if one requires \(F=k(j(E))\).
+For fixed \(k,N,H\) the two degree sets in this version have
+the same tail as the non-CM degree sets of Theorem~\ref{thm:finite}.
+\end{corollary}
+\begin{proof}
+Use the additional version of Theorem~\ref{thm:spec}. Twists in
+Lemma~\ref{lem:sign} are taken over the same field. The exceptional
+invariants affect only degree one, and the CM removal argument
+applies separately at each degree.
+\end{proof}
+
+\subsection{A membership test for infinite lists}
+
+\begin{corollary}\label{cor:membership}
+Fix \(j_0\in\kb\setminus\{0,1728\}\), put \(L=k(j_0)\) and
+\(e=[L:k]\). Let \(K\leq\bar G\) be the image over \(L\) on
+the fibre of \(T_N/Z\) at \(j_0\). For an image class \([H]\)
+at level \(N\), this value occurs in degree \(d\) if and only if
+there is a \(\bar G\)-conjugate \(J\) of \(\bar H\) with
+\begin{equation}\label{eq:member}
+                     J\leq K,\qquad e[K:J]\mid d.
+\end{equation}
+In the version requiring \(F=k(j_0)\) one needs \(e=d\)
+and \(J=K\).
+\end{corollary}
+\begin{proof}
+Fix a geometric frame modulo sign and let \(B/L\) be the
+splitting field of this fibre. Its Galois group identifies with
+\(K\) since the action by translations is faithful. Restriction
+to \(F\supseteq L\) has image \(\Gal(B/(B\cap F))\). Hence
+an image \(J\) requires \(B^J\subseteq F\), giving the asserted
+divisibility. Conversely enlarge \(B^J\) by an extension of
+degree \(d/(e[K:J])\) disjoint from \(B\) over \(B^J\) by
+Lemma~\ref{lem:enlarge}. The quotient image remains \(J\).
+Apply Lemma~\ref{lem:sign} to recover the prescribed image.
+With \(F=L\) no extension is made and the quotient image is \(K\).
+\end{proof}
+
+In any positive case a curve and its field can be produced.
+For an infinite list, enumerate the avoiding closed points as in
+Section~\ref{sec:spec}, skipping CM values when required. For
+a given qualifying invariant one may use the constructions in
+the proofs, or enumerate number fields and nonsingular equations
+with that invariant and compute the image by the splitting field
+of the torsion points. This search is used only after existence
+has been decided.
+
+
+% ---- joint ----
+\section{A stopping rule for simultaneous images}\label{sec:joint}
+
+For \(m\geq1\) set
+\[
+ N_m=\prod_{\ell\in S}\ell^m,\qquad
+ U_{\ell,m}=1+\ell^m M_2(\Z_\ell),\qquad
+ U_m=\ker\pi_{N_m}=\prod_{\ell\in S}U_{\ell,m}.
+\]
+We use two results of Bourdon, Ejder, Liu, Odumodu and Viray.
+By \cite[Proposition~6.1(1)]{BELOV}, for any fixed absolute
+degree bound \(D\) and finite \(S\) there exists an \(S\)-supported
+level whose kernel is contained in every simultaneous image for
+non-CM curves over fields of absolute degree at most \(D\).
+By \cite[Proposition~3.5]{BELOV}, for \(m\geq2\) a closed subgroup
+of \(\GL_2(\Z_\ell)\) whose reduction modulo \(\ell^{m+1}\)
+contains the kernel of reduction to level \(\ell^m\) contains
+\(U_{\ell,m}\). The threshold used here works also for \(\ell=2\).
+
+\begin{lemma}\label{lem:lift}
+Let \(H\) be a closed subgroup of \(G_S\) and \(m\geq2\).
+Then
+\[
+ U_m\subseteq H
+ \quad\Longleftrightarrow\quad
+ \ker\big(G(N_{m+1})\to G(N_m)\big)
+       \subseteq \pi_{N_{m+1}}(H).
+\]
+\end{lemma}
+\begin{proof}
+Necessity follows by reduction. Conversely put \(K=H\cap U_m\).
+Every element on the left of the finite containment lifts to
+an element of \(H\) which automatically reduces to the identity
+modulo \(N_m\), so \(K\) maps onto \(U_m/U_{m+1}\).
+Its projection \(K_\ell\) into \(U_{\ell,m}\) is compact and
+closed and meets the single-prime hypothesis above. Hence
+\(K_\ell=U_{\ell,m}\).
+
+We justify the passage back to the product. For \(a\in K\)
+and fixed \(\ell\in S\), take positive integers \(b_t\) congruent
+to one modulo \(\ell^t\) and to zero modulo \(p^t\) for every
+\(p\in S\setminus\{\ell\}\). Each \(U_{p,m}\) is pro-\(p\),
+as its successive congruence quotients are \(p\)-groups and their
+kernels form a neighbourhood basis. In every finite congruence
+quotient the powers \(a^{b_t}\) therefore eventually agree with
+the tuple equal to \(a_\ell\) at \(\ell\) and the identity elsewhere.
+By closedness that tuple belongs to \(K\). Multiplication gives
+\(K=\prod_\ell K_\ell=U_m\). This argument uses the projections
+of \(H\cap U_m\), which can be smaller than the intersections
+of the projections of \(H\) with the local kernels.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joint}]
+For \(m=2,3,\ldots\), run Theorem~\ref{thm:finite} at level
+\(N_{m+1}\) with the non-CM restriction. Stop if every realized
+class \(J\) satisfies
+\begin{equation}\label{eq:stop}
+       \ker\big(G(N_{m+1})\to G(N_m)\big)\subseteq J.
+\end{equation}
+This is invariant under conjugation. With \(D=d[k:\Q]\), the
+uniform level theorem implies that every image contains \(U_m\)
+for all sufficiently large \(m\). Thus a successful test is
+eventually reached. Conversely the finite classification is exact,
+so at any successful test Lemma~\ref{lem:lift} proves that every
+image contains \(U_m\).
+
+Put \(M=N_m\) at the stopping time. Reduce each returned class
+to a subgroup \(J_M\leq G(M)\) and return
+\(\pi_M^{-1}(J_M)\), combining the \(j\)-lists for conjugate
+outputs. Every realizing curve at level \(N_{m+1}\) has this
+simultaneous image since its image contains the kernel at \(M\).
+Every simultaneous image is covered since it has a reduction
+at \(N_{m+1}\). Reduction \(G_S\to G(M)\) is surjective by lifting
+invertible matrices locally, so conjugation at level \(M\) lifts
+to conjugation in \(G_S\). The lists are therefore exact.
+
+For minimality, test all \(a\mid M\), retaining \(a\) when
+\(\ker(G(M)\to G(a))\) is contained in every \(J_M\). For any
+two \(S\)-supported positive integers \(a,b\) we have
+\[
+          \ker\pi_{\gcd(a,b)}=(\ker\pi_a)(\ker\pi_b).
+\]
+Indeed the local kernels are nested, with exponent zero
+corresponding to the full local group. Common levels are thus
+closed under gcd. If \(b\) is any common level, then \(\gcd(M,b)\)
+was tested and retained. The gcd of all retained levels is itself
+a common level and divides every common level. The same procedure
+works for an individual class. Reducing the presentations to
+these levels preserves their inverse images. Finally each index
+is \(|G(M)|/|J_M|\), giving the asserted maximum.
+\end{proof}
+
+\begin{corollary}\label{cor:jointprimitive}
+Theorem~\ref{thm:joint} holds also with \(F=k(j(E))\).
+\end{corollary}
+\begin{proof}
+Use Corollary~\ref{cor:primitive} at each finite step. The
+qualitative common level for the larger family remains valid
+on this subfamily. There are infinitely many degree-\(d\)
+geometric values over \(k\), for example translates by elements
+of \(k\) of a primitive element of a degree-\(d\) extension.
+Only finitely many are CM.
+\end{proof}
+
+\begin{example}\label{ex:joint}
+To see the significance of a joint test, at primes \(3,5\)
+take the subgroup on which the two quadratic characters of the
+respective determinants modulo \(3\) and \(5\) have equal value.
+It has full projections and index two in the product, since each
+character is surjective. Passing from a joint image to its two
+projections would lose this condition. This is a group-theoretic
+illustration, with no realization assumption.
+\end{example}
+
+
+% ---- torsion ----
+\section{Classifying the full torsion subgroup}\label{sec:tors}
+
+\begin{proof}[Proof of Theorem~\ref{thm:torsion}]
+Let \(D=d[k:\Q]\) and choose the integers
+\[
+       B_D=129(5^D-1)(3D)^6,\qquad
+       N=\lcm(1,2,\ldots,B_D).
+\]
+By Parent's prime-power bounds \cite[Th\'eor\`eme~1.2]{Parent},
+also displayed in \cite[(3.1)]{vL}, every prime power occurring
+as the order of a point on any curve in the problem is at most
+\(B_D\). For a torsion point of order \(a\), each exact prime
+power dividing \(a\) occurs as the order of a multiple of the
+point. Hence \(a\mid N\). In particular every rational torsion
+point is accounted for at this one finite level, also for CM curves.
+
+Run Theorem~\ref{thm:finite} at \(N\). For each realized subgroup
+\(H\le G(N)\) compute by finite linear algebra the abstract group
+\begin{equation}\label{eq:tors}
+           T_H=\big((\Z/N\Z)^2\big)^H
+                =\bigcap_{h\in H}\ker(h-I).
+\end{equation}
+Any curve giving that class satisfies
+\(E(F)_{\tors}=E[N](F)\simeq T_H\). Conversely each output class
+has a realizing curve. Group the outputs by the invariant factors
+of \(T_H\) and take the union of the \(j\)-lists in each group.
+A finite union is infinite exactly when one constituent is
+infinite. This computes both required sets and all finite lists,
+in either the unrestricted or the non-CM version.
+
+For a prescribed simultaneous image \(H_0=\pi_a^{-1}(J_0)\)
+in \(G_S\) in the non-CM version, put
+\(S'=S\cup\{p:p\mid N\}\). Use Theorem~\ref{thm:joint} for \(S'\)
+and let \(M\) be the resulting common level. Express all groups
+at the common multiple \(b=\lcm(M,N,a)\) by taking full inverse
+images in \(G(b)\). Put \(b_S=\prod_{p\in S}p^{v_p(b)}\).
+Project each such finite group to \(G(b_S)\) and test conjugacy
+there with the inverse image of \(J_0\). This is the correct
+test since the projected infinite group contains the kernel at
+\(b_S\), and finite conjugations lift. For the retained classes
+reduce the same group at \(b\) to \(G(N)\) and apply
+\eqref{eq:tors}. Each filtering step concerns an
+entire simultaneous class, so the torsion and prescribed image
+are realized by the same curve over the same field.
+\end{proof}
+
+Using Corollaries~\ref{cor:primitive} and \ref{cor:jointprimitive}
+likewise computes all the torsion outputs under \(F=k(j(E))\).
+The size of \(N\) in this proof illustrates the distinction between
+termination and practical computation. The proof gives a single
+algorithm for all input degrees. It does not require first making
+tables of the possible degrees of torsion points.
+
+\begin{corollary}\label{cor:pointwise}
+For any output class of Theorems~\ref{thm:joint}--\ref{thm:torsion},
+including a torsion group with a prescribed simultaneous image,
+membership of an individual \(j_0\in\kb\) is decidable even for
+an infinite \(j\)-list. In the affirmative case a realizing field
+and equation are computable.
+\end{corollary}
+\begin{proof}
+Retain, with each answer, the finite classes used in the
+classification before grouping. For a simultaneous image keep
+the successful level in \eqref{eq:stop}, and for the combined
+problem keep the corresponding classes for \(S'\). Every non-CM
+witness for one of these finite classes has the required infinite
+image by Lemma~\ref{lem:lift}. Test CM when the restriction is
+in force. For each constituent apply \eqref{eq:member} or
+Proposition~\ref{prop:exceptional}. A successful test supplies a
+realizing curve as in Section~\ref{sec:finite}, and a finite
+union of these tests is decisive.
+\end{proof}
+
+\subsection{A small finite-level example}
+
+\begin{proposition}\label{prop:two}
+For every \(k,d\), all four conjugacy classes of subgroups of
+\(G(2)\simeq S_3\) occur for infinitely many non-CM \(j\)-values
+over degree-\(d\) extensions of \(k\). In fact one may fix any
+one such extension \(F\).
+\end{proposition}
+\begin{proof}
+Realize the four actions on three letters by cubic \'etale
+\(F\)-algebras. Take \(F^3\), the product of \(F\) with a quadratic
+extension, a cyclic cubic field, and a non-Galois cubic field
+with normal closure of group \(S_3\). For the cyclic example choose
+a rational prime congruent to one modulo three unramified in
+\(F\), using Dirichlet's theorem. The cubic subfield of the
+corresponding prime cyclotomic field is totally ramified there,
+so its intersection with \(F\) is \(\Q\). For the last example
+use Hilbert irreducibility on \(X^3-X-t\) and
+\(Y^2-(4-27t^2)\) simultaneously. The first is irreducible over
+\(F(t)\) by the degree-three map \(X\mapsto X^3-X\), and the
+second by the simple zeros of the discriminant. The specialized
+cubic is irreducible with nonsquare discriminant.
+
+In any chosen algebra, generators form a nonempty open in affine
+three-space. Over an algebraic closure their three coordinates
+are pairwise distinct. For a generator with characteristic
+polynomial \(f\), the curve \(y^2=f(x)\) has nonzero two-torsion
+points permuted exactly as these three coordinates. The invariant
+is nonconstant on this open, since over an algebraic closure one
+can take the three roots \(0,1,\lambda\), giving
+\[
+          j=256\frac{(1-\lambda+\lambda^2)^3}
+                          {\lambda^2(1-\lambda)^2}.
+\]
+The \(F\)-points are Zariski dense, so the set of values is
+infinite. Removing the finitely many CM values of bounded degree
+proves the assertion.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+Image on \(E[2]\) & Fixed nonzero points & \(E(F)[2]\)\\
+\hline
+Trivial & \(3\) & \((\Z/2\Z)^2\)\\
+Order two & \(1\) & \(\Z/2\Z\)\\
+Order three & \(0\) & \(0\)\\
+\(S_3\) & \(0\) & \(0\)\\
+\hline
+\end{tabular}
+\end{center}
+
+Thus even at level two, two distinct images yield the same fixed
+subgroup. The table records only the subgroup killed by two.
+The use of a uniform annihilator in \eqref{eq:tors} is what
+excludes additional rational torsion at other levels.
+
+
+% ---- references ----
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{4pt plus 1pt minus 1pt}
+
+\bibitem{BELOV}
+A.~Bourdon, \"O.~Ejder, Y.~Liu, F.~Odumodu and B.~Viray,
+\emph{On the level of modular curves that give rise to isolated
+\(j\)-invariants}, \href{https://arxiv.org/abs/1808.04520}{arXiv:1808.04520}.
+
+\bibitem{CS}
+J.~E.~Cremona and A.~V.~Sutherland,
+\emph{Computing the endomorphism ring of an elliptic curve over
+a number field}, \href{https://arxiv.org/abs/2301.11169}{arXiv:2301.11169}.
+
+\bibitem{EFS}
+D.~Eisenbud, G.~Fl{\o}ystad and F.-O.~Schreyer,
+\emph{Sheaf cohomology and free resolutions over exterior algebras},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{355} (2003), 4397--4426.
+
+\bibitem{GoelDM}
+D.~Goel, \emph{The dynamical Mordell--Lang conjecture is decidable
+for abelian varieties and curves under split polynomials, and
+undecidable for 9 commuting unipotent maps},
+\href{https://hexagonmath.org/pdf/2612.00876v2}{Hexagon 2612.00876v2} (2026).
+
+\bibitem{GoelIsolated}
+D.~Goel, \emph{Rank-free uniform boundedness and explicit effective
+heights in every degree: isolated points on curves, symmetric-power
+Mordell--Lang, and Bombieri--Lang},
+\href{https://hexagonmath.org/pdf/2612.00905v2}{Hexagon 2612.00905v2} (2026).
+
+\bibitem{GoelB}
+D.~Goel, \emph{Effective uniform bounds and sporadic-point enumeration
+for Mazur's (1977) Program B},
+\href{https://hexagonmath.org/pdf/2612.01096v1}{Hexagon 2612.01096v1} (2026).
+
+\bibitem{GoelML}
+D.~Goel, \emph{The Skolem problem is decidable in every finitely
+generated commutative ring},
+\href{https://hexagonmath.org/pdf/2612.01979v2}{Hexagon 2612.01979v2} (2026).
+
+\bibitem{GJN}
+E.~Gonz\'alez-Jim\'enez and F.~Najman, \emph{An algorithm for
+determining torsion growth of elliptic curves},
+\href{https://arxiv.org/abs/1904.07071}{arXiv:1904.07071}.
+
+\bibitem{GP}
+G.-M.~Greuel and G.~Pfister, \emph{A Singular Introduction to
+Commutative Algebra}, second ed., Springer, 2008.
+
+\bibitem{KweonVenkatesh}
+H.~J.~Kweon and M.~Venkatesh, \emph{Computing Picard schemes},
+\href{https://arxiv.org/abs/2601.16505}{arXiv:2601.16505} (2026).
+
+\bibitem{MazurB}
+B.~Mazur, \emph{Rational points on modular curves},
+in \emph{Modular Functions of One Variable V}, Lecture Notes
+in Math.\ \textbf{601}, Springer, 1977, 107--148.
+
+\bibitem{Merel}
+L.~Merel, \emph{Bornes pour la torsion des courbes elliptiques
+sur les corps de nombres}, Invent.\ Math.\ \textbf{124} (1996),
+437--449.
+
+\bibitem{Mumford}
+D.~Mumford, \emph{Abelian Varieties}, Tata Institute of Fundamental
+Research Studies in Mathematics, vol.~5, Oxford University Press, 1970.
+
+\bibitem{Najman10}
+F.~Najman, \emph{Torsion of elliptic curves over number fields
+of degree 10},
+\href{https://hexagonmath.org/pdf/2611.00234v2}{Hexagon 2611.00234v2} (2026).
+
+\bibitem{NajmanPoints}
+F.~Najman, \emph{Isolated and sporadic points on \(X_1(N)\) and
+\(X_0(N)\)},
+\href{https://hexagonmath.org/pdf/2611.00884v2}{Hexagon 2611.00884v2} (2026).
+
+\bibitem{OAI-Vojta}
+OpenAI, \emph{\OAI{Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026}{Vojta's conjecture and strong Bombieri--Lang}},
+preprint, 11 December 2026, Theorem~A.
+The version cited is fixed at
+\href{https://github.com/openai/math/commit/25d68c071b4859f800ddbe07a3d51f37830104d2}{openai/math, commit \texttt{25d68c0}}.
+
+\bibitem{OAI-Sha}
+OpenAI, \emph{\OAI{Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026}{Finiteness of Tate--Shafarevich groups of abelian varieties over number fields}},
+preprint, 19 December 2026, Theorem~1.1 and the corollary on
+stabilization in finite descent. Same repository version as
+\cite{OAI-Vojta}.
+
+\bibitem{Parent}
+P.~Parent, \emph{Bornes effectives pour la torsion des courbes
+elliptiques sur les corps de nombres},
+\href{https://doi.org/10.1515/crll.1999.506.85}{J.~Reine Angew.\
+Math.\ \textbf{506} (1999), 85--116}.
+
+\bibitem{PoonenMW}
+B.~Poonen, \emph{\href{https://math.mit.edu/~poonen/f01/weakmw.pdf}{The Selmer group, the Shafarevich--Tate group, and the weak
+Mordell--Weil theorem}}, lecture notes, Section~9.
+
+\bibitem{PTvL}
+B.~Poonen, D.~Testa and R.~van Luijk,
+\emph{\href{https://math.mit.edu/~poonen/papers/compute_ns.pdf}{Computing N\'eron--Severi groups and cycle class groups}},
+Compos.\ Math.\ \textbf{151} (2015), 713--734.
+
+\bibitem{Presburger}
+M.~Presburger, \emph{\"Uber die Vollst\"andigkeit eines gewissen
+Systems der Arithmetik ganzer Zahlen, in welchem die Addition als
+einzige Operation hervortritt}, Comptes rendus du I\textsuperscript{er}
+Congr\`es des Math\'ematiciens des Pays Slaves, Warsaw, 1929,
+92--101, 395.
+
+\bibitem{RSZB}
+J.~Rouse, A.~V.~Sutherland and D.~Zureick-Brown,
+\emph{\(\ell\)-adic images of Galois for elliptic curves over
+\(\Q\)}, with an appendix by J.~Voight,
+\href{https://arxiv.org/abs/2106.11141}{arXiv:2106.11141}.
+
+\bibitem{SerreHilbert}
+J.-P.~Serre, \emph{Topics in Galois Theory}, second ed.,
+Research Notes in Mathematics, vol.~1, A K Peters, 2008.
+
+\bibitem{Silverman}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, second
+ed., Graduate Texts in Mathematics, vol.~106, Springer, 2009.
+
+\bibitem{Ueno}
+K.~Ueno, \emph{Classification Theory of Algebraic Varieties and
+Compact Complex Spaces}, Lecture Notes in Math.\ \textbf{439},
+Springer, 1975.
+
+\bibitem{vL}
+R.~van Luijk, \emph{Density of rational points on elliptic surfaces},
+\href{https://www.impan.pl/shop/en/publication/transaction/download/product/82926}{Acta Arith.\ \textbf{156} (2012), 189--199}.
+
+\bibitem{VirayVogt}
+B.~Viray and I.~Vogt, \emph{Isolated and parameterized points on curves},
+\href{https://doi.org/10.2140/ent.2026.5.1}{Essential Number Theory
+\textbf{5} (2026), no.~1, 1--47}.
+\end{thebibliography}
+
+\end{document}
